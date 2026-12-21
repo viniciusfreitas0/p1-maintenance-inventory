@@ -1,7 +1,7 @@
 // Synthetic example. Provide an approved folder path through a Power Query parameter;
 // never hard-code a corporate share, OneDrive URL, or personal path here.
 let
-    RequiredColumns = {"SyntheticItemKey", "SnapshotDate", "PhysicalQty", "AccountingQty"},
+    RequiredColumns = {"SyntheticSkuKey", "SnapshotDate", "PhysicalQty", "ErpQty"},
     SourceFolder = Folder.Contents(ApprovedFolderParameter),
     CsvFiles = Table.SelectRows(SourceFolder, each Text.Lower([Extension]) = ".csv"),
     ReadFiles = Table.AddColumn(CsvFiles, "Rows", each
@@ -18,10 +18,10 @@ let
     else
         Table.Combine(ValidFiles[Rows]),
     Typed = Table.TransformColumnTypes(Combined, {
-        {"SyntheticItemKey", type text},
+        {"SyntheticSkuKey", type text},
         {"SnapshotDate", type date},
         {"PhysicalQty", Int64.Type},
-        {"AccountingQty", Int64.Type}
+        {"ErpQty", Int64.Type}
     }, "en-US")
 in
     Typed

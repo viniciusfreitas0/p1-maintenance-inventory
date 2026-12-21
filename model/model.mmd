@@ -1,22 +1,22 @@
 erDiagram
     DIM_DATE ||--o{ FACT_INVENTORY_MOVEMENT : date
-    DIM_ITEM ||--o{ FACT_INVENTORY_MOVEMENT : item
-    DIM_BRANCH ||--o{ FACT_INVENTORY_MOVEMENT : branch
+    DIM_SKU ||--o{ FACT_INVENTORY_MOVEMENT : sku
+    DIM_DC ||--o{ FACT_INVENTORY_MOVEMENT : dc
     DIM_DATE ||--o{ FACT_INVENTORY_SNAPSHOT : snapshot
-    DIM_ITEM ||--o{ FACT_INVENTORY_SNAPSHOT : item
-    DIM_BRANCH ||--o{ FACT_INVENTORY_SNAPSHOT : branch
-    DIM_SUPPLIER ||--o{ FACT_PURCHASE_ORDER : supplier
-    DIM_DATE ||--o{ FACT_PURCHASE_ORDER : process_date
-    DIM_ITEM ||--o{ FACT_PURCHASE_ORDER : item
-    DIM_BRANCH ||--o{ FACT_PURCHASE_ORDER : branch
-    DIM_DATE ||--o{ FACT_REQUISITION : submitted_date
-    DIM_ITEM ||--o{ FACT_REQUISITION : item
-    DIM_BRANCH ||--o{ FACT_REQUISITION : branch
+    DIM_SKU ||--o{ FACT_INVENTORY_SNAPSHOT : sku
+    DIM_DC ||--o{ FACT_INVENTORY_SNAPSHOT : dc
+    DIM_SUPPLIER ||--o{ FACT_REPLENISHMENT_ORDER : supplier
+    DIM_DATE ||--o{ FACT_REPLENISHMENT_ORDER : process_date
+    DIM_SKU ||--o{ FACT_REPLENISHMENT_ORDER : sku
+    DIM_DC ||--o{ FACT_REPLENISHMENT_ORDER : dc
+    DIM_DATE ||--o{ FACT_REPLENISHMENT_REQUEST : submitted_date
+    DIM_SKU ||--o{ FACT_REPLENISHMENT_REQUEST : sku
+    DIM_DC ||--o{ FACT_REPLENISHMENT_REQUEST : dc
     DIM_DATE { date Date PK }
-    DIM_ITEM { string SyntheticItemKey PK }
-    DIM_BRANCH { string SyntheticBranchKey PK }
+    DIM_SKU { string SyntheticSkuKey PK string CategoryKey }
+    DIM_DC { string SyntheticDcKey PK string RegionalKey }
     DIM_SUPPLIER { string SyntheticSupplierKey PK }
     FACT_INVENTORY_MOVEMENT { string MovementKey PK int IssueQty }
-    FACT_INVENTORY_SNAPSHOT { string SnapshotKey PK int PhysicalQty int AccountingQty }
-    FACT_PURCHASE_ORDER { string OrderKey PK int OpenQty }
-    FACT_REQUISITION { string RequisitionKey PK int OpenQty }
+    FACT_INVENTORY_SNAPSHOT { string SnapshotKey PK int PhysicalQty int ErpQty }
+    FACT_REPLENISHMENT_ORDER { string OrderKey PK int OpenQty }
+    FACT_REPLENISHMENT_REQUEST { string RequestKey PK int OpenQty }

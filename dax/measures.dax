@@ -3,25 +3,25 @@
 [Physical Stock Qty] =
 SUM ( FactInventorySnapshot[PhysicalQty] )
 
-[Open Purchase Qty] =
+[Open Replenishment Order Qty] =
 CALCULATE (
-    SUM ( FactPurchaseOrder[OpenQty] ),
-    FactPurchaseOrder[Status] = "OPEN"
+    SUM ( FactReplenishmentOrder[OpenQty] ),
+    FactReplenishmentOrder[Status] = "OPEN"
 )
 
-[Open Requisition Qty] =
+[Open Replenishment Request Qty] =
 CALCULATE (
-    SUM ( FactRequisition[OpenQty] ),
-    FactRequisition[Status] = "PENDING"
+    SUM ( FactReplenishmentRequest[OpenQty] ),
+    FactReplenishmentRequest[Status] = "PENDING"
 )
 
 [Available Qty] =
-    [Physical Stock Qty] + [Open Purchase Qty] + [Open Requisition Qty]
+    [Physical Stock Qty] + [Open Replenishment Order Qty] + [Open Replenishment Request Qty]
 
 [Issued Qty] =
 SUM ( FactInventoryMovement[IssueQty] )
 
-// Example rule: previous calendar month's issues; confirm whether the business
+// Example rule: previous calendar month's outbound quantities; confirm whether the business
 // definition should use issue date, posting date, or another process date.
 [Previous Month Issued Qty] =
 VAR CurrentDate = MAX ( DimDate[Date] )
@@ -34,21 +34,22 @@ RETURN
     )
 
 // The target month count should be a validated parameter in an implementation.
-[Coverage Months] =
-DIVIDE ( [Available Qty], [Previous Month Issued Qty] )
+// Coverage in weeks: available quantity divided by average weekly demand.
+[Coverage Weeks] =
+DIVIDE ( [Available Qty], DIVIDE ( [Previous Month Issued Qty], 4.345 ) )
 
 [OTIF %] =
 VAR EligibleOrders =
     CALCULATE (
-        DISTINCTCOUNT ( FactPurchaseOrder[OrderKey] ),
-        FactPurchaseOrder[EligibleForOTIF] = TRUE ()
+        DISTINCTCOUNT ( FactReplenishmentOrder[OrderKey] ),
+        FactReplenishmentOrder[EligibleForOTIF] = TRUE ()
     )
 VAR OnTimeAndInFull =
     CALCULATE (
-        DISTINCTCOUNT ( FactPurchaseOrder[OrderKey] ),
-        FactPurchaseOrder[EligibleForOTIF] = TRUE (),
-        FactPurchaseOrder[DeliveredOnTime] = TRUE (),
-        FactPurchaseOrder[DeliveredInFull] = TRUE ()
+        DISTINCTCOUNT ( FactReplenishmentOrder[OrderKey] ),
+        FactReplenishmentOrder[EligibleForOTIF] = TRUE (),
+        FactReplenishmentOrder[DeliveredOnTime] = TRUE (),
+        FactReplenishmentOrder[DeliveredInFull] = TRUE ()
     )
 RETURN
     DIVIDE ( OnTimeAndInFull, EligibleOrders )
@@ -56,9 +57,9 @@ RETURN
 [Approval SLA Hours] =
 AVERAGEX (
     FILTER (
-        FactRequisition,
-        NOT ISBLANK ( FactRequisition[SubmittedAt] )
-            && NOT ISBLANK ( FactRequisition[ApprovedAt] )
+        FactReplenishmentRequest,
+        NOT ISBLANK ( FactReplenishmentRequest[SubmittedAt] )
+            && NOT ISBLANK ( FactReplenishmentRequest[ApprovedAt] )
     ),
-    DATEDIFF ( FactRequisition[SubmittedAt], FactRequisition[ApprovedAt], HOUR )
+    DATEDIFF ( FactReplenishmentRequest[SubmittedAt], FactReplenishmentRequest[ApprovedAt], HOUR )
 )
